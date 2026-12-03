@@ -84,3 +84,28 @@ export const ub = (attrs = {}, ...kids) => {
   wrap.hidden = Boolean(hidden);
   return wrap;
 };
+
+// מקטין תמונה ל-JPEG שנכנס בתקרה של השרת
+export const MAX_BYTES = 900000;
+export async function shrink(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  try {
+    let scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    for (let round = 0; round < 4; round++) {
+      const w = Math.round(bmp.width * scale);
+      const hgt = Math.round(bmp.height * scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = hgt;
+      canvas.getContext("2d").drawImage(bmp, 0, 0, w, hgt);
+      for (const q of [0.82, 0.7, 0.58, 0.46]) {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
+        if (blob && blob.size <= MAX_BYTES) return { blob, w, h: hgt };
+      }
+      scale *= 0.75;
+    }
+    throw new Error("big");
+  } finally {
+    bmp.close?.();
+  }
+}

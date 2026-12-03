@@ -1,6 +1,6 @@
 // Nico (ניקולאוס): הבטלר של הטיול, בתוך האפליקציה (מופעל על ידי ג'מיני). שום דבר לא קורה לבד: כל פעולה היא כפתור שהמשתמש לוחץ.
 // כש-canAsk() הוא false: בונים טקסט, מעתיקים ללוח ופותחים את ג'מיני (בלי API).
-import { h, ub, toast, store, copyText } from "./util.js";
+import { h, ub, toast, store, copyText, shrink } from "./util.js";
 import { icon } from "./icons.js";
 import * as G from "./group.js";
 import { byId, places, topicBy, contactOf, dayName, slotName, tripDayNow, whenLabel, DAYS, TRIP_START } from "./model.js";
@@ -18,6 +18,36 @@ let ctx = { day: null, place: "" };
 let pendingQuestion = "";
 let liveAsk = null;
 let liveList = null;
+
+// קבצים לניקו: בזיכרון בלבד. אחרי תשובה הם מצורפים גם לשתי שאלות המשך, עד 10 דקות
+const MAX_FILES = 3;
+const MAX_TOTAL = 10e6;
+const MAX_TEXT = 1e5;
+const KEEP_MS = 10 * 60e3;
+const NO_CARRY = { files: [], left: 0, at: 0 };
+let attached = [];
+let carry = NO_CARRY;
+const carried = () => (carry.left > 0 && Date.now() - carry.at < KEEP_MS ? carry.files : []);
+const dropUrl = (f) => f.url && (URL.revokeObjectURL(f.url), (f.url = ""));
+
+async function readFile(file) {
+  if (!file.size) throw new Error("type");
+  let out;
+  if (file.type.startsWith("image/")) {
+    const { blob } = await shrink(file);
+    out = { name: file.name || "תמונה", type: "image/jpeg", blob, url: "" };
+  } else {
+    const type = file.type === "application/pdf" || /\.pdf$/i.test(file.name) ? "application/pdf" : file.type === "text/plain" || /\.txt$/i.test(file.name) ? "text/plain" : "";
+    if (!type) throw new Error("type");
+    if (type === "text/plain" && file.size > MAX_TEXT) throw new Error("big");
+    out = { name: file.name, type, blob: file, url: "" };
+  }
+  if (attached.reduce((sum, f) => sum + f.blob.size, out.blob.size) > MAX_TOTAL) throw new Error("big");
+  if (out.type === "image/jpeg") out.url = URL.createObjectURL(out.blob);
+  return out;
+}
+
+const fileNames = (names) => h("p", { class: "ask-files" }, ...names.map((n) => h("span", {}, icon("clip", "inl"), h("bdi", {}, n))));
 let history = store.get(HIST_KEY, []) || [];
 
 // פותח את המגירה. בלי ארגומנטים: ההקשר נקבע לפי המסך הנוכחי (יום בתוכנית או מקום פתוח)
@@ -26,6 +56,7 @@ export function openAsk(input) {
   G.warmAI?.();
   const given = typeof input === "function" ? input() : input;
   pendingQuestion = given?.question || "";
+  if (given) carry = NO_CARRY;
   if (given) ctx = { day: given.day ?? null, place: given.place || "" };
   else {
     const open = route.place && byId.has(route.place) ? route.place : "";
@@ -264,6 +295,43 @@ function chatBody() {
   const save = () => store.set(HIST_KEY, history.slice(-20));
   let busy = false;
 
+  const picker = h("input", { type: "file", accept: "image/*,application/pdf,text/plain,.pdf,.txt", multiple: true, hidden: true });
+  const chips = h("div", { class: "chips" });
+  const fileNote = h("p", { class: "join-err", role: "alert" });
+  let loading = false;
+  function paintFiles() {
+    const kept = attached.length ? [] : carried();
+    chips.replaceChildren(
+      ...attached.map((f) =>
+        h("div", { class: "photo-chip" }, f.url ? h("img", { src: f.url, alt: "" }) : icon("clip"), h("span", { dir: "auto" }, f.name), ub({ class: "x", "aria-label": `הסרה: ${f.name}`, onclick: () => (dropUrl(f), (attached = attached.filter((x) => x !== f)), paintFiles()) }, icon("close")))
+      ),
+      ...(kept.length ? [h("div", { class: "photo-chip" }, icon("clip"), h("span", {}, "ניקו עוד זוכר את הקובץ"), ub({ class: "linklike", onclick: () => ((carry = NO_CARRY), paintFiles()) }, "להפסיק"))] : [])
+    );
+    chips.hidden = !chips.childElementCount;
+    input.placeholder = attached.length ? "מה לבדוק כאן?" : "שאלה חופשית";
+  }
+  picker.onchange = async () => {
+    const chosen = [...picker.files];
+    picker.value = "";
+    fileNote.textContent = "";
+    loading = true;
+    for (const file of chosen) {
+      if (attached.length >= MAX_FILES) {
+        fileNote.textContent = `עד ${MAX_FILES} קבצים בפעם אחת.`;
+        break;
+      }
+      try {
+        attached.push(await readFile(file));
+        paintFiles();
+      } catch (error) {
+        fileNote.textContent = error.message === "big" ? "הקובץ גדול מדי בשביל ניקו." : "ניקו קורא תמונות, PDF וקובצי טקסט.";
+      }
+    }
+    loading = false;
+    paintFiles();
+  };
+  paintFiles();
+
   function paintExtras(li, entry) {
     li.querySelector(".bubble").append(...extras(entry, entry.text));
   }
@@ -272,6 +340,7 @@ function chatBody() {
       ...history.flatMap((m) => {
         const li = bubble(m.role === "user" ? "user" : "model", m.text);
         if (m.role === "model") paintExtras(li, m);
+        else if (m.files?.length) li.querySelector(".bubble").append(fileNames(m.files));
         return [li];
       })
     );
@@ -279,24 +348,39 @@ function chatBody() {
   }
 
   async function ask(text) {
-    if (busy || !text.trim()) return;
+    const sent = attached;
+    if (!text.trim() && sent.length) text = "מה יש כאן, ומה חשוב לנו לדעת?";
+    if (busy || loading || !text.trim()) return;
     busy = true;
+    fileNote.textContent = "";
+    attached = [];
+    const files = sent.length ? sent : carried();
+    chips.hidden = true;
+    const names = sent.map((f) => f.name);
     input.value = "";
-    const prior = history.slice(-12).map((m) => ({ role: m.role, text: m.text }));
-    history.push({ role: "user", text });
-    list.append(bubble("user", text));
-    const li = bubble("model", "רגע, בודק ברשימה שלכם");
+    const prior = history.slice(-12).map((m) => ({ role: m.role, text: m.files?.length ? `${m.text} (צורף: ${m.files.join(", ")})` : m.text }));
+    history.push({ role: "user", text, files: names });
+    const mine = bubble("user", text);
+    if (names.length) mine.querySelector(".bubble").append(fileNames(names));
+    list.append(mine);
+    const li = bubble("model", sent.length ? "רגע, קורא" : "רגע, בודק ברשימה שלכם");
     list.append(li);
     li.scrollIntoView({ block: "end" });
     const out = li.querySelector(".msg-t");
     try {
-      const res = await G.askAI({ history: prior, text, context: butlerContext(), onText: (t) => ((out.textContent = t), li.scrollIntoView({ block: "end" })) });
+      const res = await G.askAI({ history: prior, text, files, context: butlerContext(), onText: (t) => ((out.textContent = t), li.scrollIntoView({ block: "end" })) });
+      if (sent.length) {
+        sent.forEach(dropUrl);
+        carry = { files: sent, left: 2, at: Date.now() };
+      } else if (files.length && carry.left > 1) carry = { ...carry, left: carry.left - 1 };
+      else carry = NO_CARRY;
       const entry = { role: "model", text: res.text, places: res.places || [], actions: res.actions || [] };
       history.push(entry);
       out.textContent = res.text;
       paintExtras(li, entry);
     } catch (error) {
       history.pop();
+      attached = [...sent, ...attached].slice(0, MAX_FILES);
       const reasons = {
         budget: "ניקו נח עד תחילת החודש. אפשר להמשיך דרך העתקה לג'מיני.",
         daily: "מספיק להיום, חוזרים מחר.",
@@ -304,9 +388,11 @@ function chatBody() {
       out.textContent = reasons[error.message] || says("error");
       if (error.message === "budget") li.querySelector(".bubble").append(ub({ class: "btn", onclick: () => ((useCopy = true), mount()) }, icon("copy"), "העתקה לג'מיני"));
       else if (error.message !== "daily") input.value = text;
+    } finally {
+      save();
+      busy = false;
+      paintFiles();
     }
-    save();
-    busy = false;
   }
 
   const sugs = nikolaSuggestions();
@@ -328,9 +414,12 @@ function chatBody() {
     sugBox,
     list,
     presets,
-    h("form", { class: "ask-form", onsubmit: (e) => (e.preventDefault(), ask(input.value)) }, input, ub({ class: "round round--pri", type: "submit", "aria-label": "שליחה" }, icon("send"))),
+    fileNote,
+    chips,
+    picker,
+    h("form", { class: "ask-form", onsubmit: (e) => (e.preventDefault(), ask(input.value)) }, ub({ class: "round", "aria-label": "צירוף תמונה או קובץ", onclick: () => !busy && !loading && picker.click() }, icon("clip")), input, ub({ class: "round round--pri", type: "submit", "aria-label": "שליחה" }, icon("send"))),
     h("p", { class: "muted pow" }, "מופעל על ידי ג'מיני"),
-    history.length ? ub({ class: "linklike", onclick: () => ((history = []), save(), render()) }, icon("trash", "inl"), "ניקוי השיחה") : null
+    history.length ? ub({ class: "linklike", onclick: () => ((history = []), (carry = NO_CARRY), save(), render(), paintFiles()) }, icon("trash", "inl"), "ניקוי השיחה") : null
   );
 }
 

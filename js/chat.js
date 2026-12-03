@@ -1,5 +1,5 @@
 // הודעות: בועות כמו בקבוצת וואטסאפ, הקלטה, תמונה, צירוף מקום וקישורים.
-import { h, ub, toast } from "./util.js";
+import { h, ub, toast, shrink, MAX_BYTES } from "./util.js";
 import { icon } from "./icons.js";
 import * as G from "./group.js";
 import { byId, topicBy, search, places, isFeatured } from "./model.js";
@@ -8,7 +8,7 @@ import { appBar } from "./views.js";
 import { whoLine, requestJoin, undoStrip } from "./who.js";
 import { store } from "./util.js";
 
-const MAX_BYTES = 900000;
+
 const MAX_REC = 120;
 const URL_RE = /(https?:\/\/[^\s<>"']+)/g;
 const draft = { text: "", reply: "", place: "", photo: null };
@@ -140,24 +140,6 @@ export function viewerBody() {
   return h("figure", { class: "viewer" }, h("img", { src: viewer.url, alt: viewer.caption || "תמונה" }), viewer.caption ? h("figcaption", { dir: "auto" }, viewer.caption) : null, viewer.blob ? save : null);
 }
 
-async function shrink(file) {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  let scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  for (let round = 0; round < 4; round++) {
-    const w = Math.round(bmp.width * scale);
-    const hgt = Math.round(bmp.height * scale);
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = hgt;
-    canvas.getContext("2d").drawImage(bmp, 0, 0, w, hgt);
-    for (const q of [0.82, 0.7, 0.58, 0.46]) {
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
-      if (blob && blob.size <= MAX_BYTES) return { blob, w, h: hgt };
-    }
-    scale *= 0.75;
-  }
-  throw new Error("big");
-}
 
 /* ---------- הודעה אחת ---------- */
 

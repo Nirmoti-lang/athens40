@@ -250,7 +250,15 @@ function parse(full, asked = "") {
   return { text, places: places.slice(0, 5), actions };
 }
 
-export async function ask({ history = [], text, context = "", onText }) {
+const base64 = (blob) => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(",")[1] || "");
+  r.onerror = no;
+  r.readAsDataURL(blob);
+});
+
+// files: [{ name, type, blob }] שניקו קורא יחד עם השאלה. לא נשמרים בשום מקום
+export async function ask({ history = [], text, context = "", files = [], onText }) {
   const day = new Date().toDateString();
   let used = {};
   try { used = JSON.parse(localStorage.getItem("athens40-ask")) || {}; } catch {}
@@ -261,9 +269,11 @@ export async function ask({ history = [], text, context = "", onText }) {
   const prior = history.slice(-6);
   const pick = select({ places: DATA, text: question, context: state, history: prior });
   const cards = cardLines({ places: DATA, contacts: contactsMap(), ids: pick.ids, anchor: pick.anchor });
+  const extra = await Promise.all(files.slice(0, 3).map(async (f) => ({ inlineData: { mimeType: f.type, data: await base64(f.blob) } })));
+  const names = files.length ? `[קבצים מצורפים]\n${files.map((f) => f.name).join("\n")}\n\n` : "";
   const contents = [
     ...prior.map((m) => ({ role: m.role === "model" ? "model" : "user", parts: [{ text: String(m.text).slice(0, 1500) }] })),
-    { role: "user", parts: [{ text: `[מצב האפליקציה]\n${nowLine()}\n${state}\n\n[כרטיסי מקומות לשאלה הזו]\n${cards}\n\n[השאלה]\n${question}` }] },
+    { role: "user", parts: [...extra, { text: `[מצב האפליקציה]\n${nowLine()}\n${state}\n\n[כרטיסי מקומות לשאלה הזו]\n${cards}\n\n${names}[השאלה]\n${question}` }] },
   ];
   const asked = `${question} ${[...prior].reverse().find((m) => m.role !== "model")?.text || ""}`;
   // חירום: המספרים מופיעים מיד, עוד לפני שהמודל עונה
@@ -276,7 +286,7 @@ ${t}` : t);
   try { models = await getModels(); } catch (e) { last = e; }
   for (const model of models) {
     try {
-      const { stream } = await model.generateContentStream({ contents }, { timeout: TIMEOUT });
+      const { stream } = await model.generateContentStream({ contents }, { timeout: files.length ? TIMEOUT * 2 : TIMEOUT });
       let full = "";
       for await (const part of stream) {
         full += part.text();

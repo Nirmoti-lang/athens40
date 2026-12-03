@@ -579,3 +579,7 @@ body[data-view="chat"] { padding-top: var(--barh); }
 .nik-ico.nico-face { width: 40px; height: 40px; margin-inline-start: 2px; }
 .intro-ico.nico-face { width: 64px; height: 64px; }
 .sugs-t .nico-face, .btn .nico-face { width: 28px; height: 28px; vertical-align: middle; margin-inline-end: 6px; }
+.ask .chips { display: grid; gap: 6px; }
+.ask .chips[hidden] { display: none; }
+.ask-files { display: flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 600; }
+.ask-files bdi { overflow-wrap: anywhere; }
