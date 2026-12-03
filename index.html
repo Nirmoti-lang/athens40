@@ -12,161 +12,153 @@
 <meta property="og:image" content="https://nirmoti-lang.github.io/athens40/share.png">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="אתונה 40">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="same-origin">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=EB+Garamond:wght@500;600&family=Frank+Ruhl+Libre:wght@700;900&display=swap">
-<style>
-/* אפליקציה: כותרת כחולה עם מיאנדר, רשימה אחת, סרגל תחתון לאגודל */
-:root{--bg:#fff;--raise:#EAF1F9;--ink:#0A1D38;--muted:#46566E;--rule:#B9C9DC;--accent:#0D5EAF;--bar:#0D5EAF;
- --display:"Frank Ruhl Libre",David,serif;--latin:"EB Garamond",Georgia,serif;--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px))}
-@media (prefers-color-scheme:dark){:root{--bg:#08162B;--raise:#102542;--ink:#F4F8FC;--muted:#A9BAD0;--rule:#2B4569;--accent:#79B2EE;--bar:#0B4C8F;color-scheme:dark}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
-h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-header{background:var(--bar);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gr) 0 var(--gl)}
-header h1{font:900 2.1rem/1 var(--display)}
-header .key{height:16px;margin-top:12px;background:#fff;opacity:.75;-webkit-mask:var(--m) repeat-x 0 0/27px 16px;mask:var(--m) repeat-x 0 0/27px 16px;
- --m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M0 11.5H3V.8H17V8H8V4.2H13M17 8V11.5H20' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E")}
-.wrap{max-width:680px;margin:0 auto}
-main{padding:0 var(--gr) 0 var(--gl)}
-.install{margin-top:16px;border:2px solid var(--accent);padding:14px 16px;display:grid;gap:10px}
-.install b{font-size:1.1rem}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{min-height:46px;padding:0 16px;border:1px solid var(--ink);background:none;color:var(--ink);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 calc(-1*var(--gr)) 0 calc(-1*var(--gl));padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--rule);display:grid;gap:8px}
-.tools .s{padding:0 var(--gr) 0 var(--gl);display:flex;gap:8px}
-#q{flex:1;min-width:0;height:46px;border:1px solid var(--muted);background:var(--bg);padding:0 14px;font-size:17px;border-radius:0}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px var(--gr) 2px var(--gl)}.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:42px;padding:0 14px;border:1px solid var(--ink);background:none;font-weight:600;white-space:nowrap}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}.chip[aria-pressed=true]::before{content:"✓ "}
-h2{font:700 1.5rem/1.2 var(--display);margin:26px 0 4px}
-.note{color:var(--muted);margin:10px 0}
-.item{border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr 48px;align-items:start}
-details{min-width:0}summary{list-style:none;cursor:pointer;padding:14px 0;display:grid;gap:2px}summary::-webkit-details-marker{display:none}
-.nm{font:600 1.4rem/1.2 var(--latin);unicode-bidi:plaintext;text-align:right;overflow-wrap:anywhere}
-.mt{color:var(--muted);font-size:.92rem;font-weight:600}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
-.tag{border:1px solid var(--ink);font-size:.82rem;font-weight:700;padding:0 8px}.tag.f{background:var(--ink);color:var(--bg)}
-.sv{width:48px;height:56px;border:0;background:none;display:grid;place-items:center;margin-top:4px}
-.sv svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}.sv[aria-pressed=true] svg{fill:currentColor}
-.more{display:grid;gap:10px;padding-bottom:18px}
-dl{margin:0;display:grid;grid-template-columns:5.4rem 1fr;gap:6px 10px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
-.q{border-inline-start:3px double var(--ink);padding-inline-start:12px}
-.small{font-size:.92rem;color:var(--muted)}
-nav{position:fixed;inset:auto 0 0;z-index:9;background:var(--bg);border-top:1px solid var(--rule);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:grid;grid-template-columns:repeat(3,1fr)}
-nav a{height:66px;display:grid;place-content:center;justify-items:center;gap:3px;text-decoration:none;color:var(--muted);font-size:.86rem;font-weight:600;border-top:4px solid transparent}
-nav a[aria-current]{color:var(--ink);border-color:var(--accent);font-weight:700}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
-</style>
-</head>
-<body>
-<header><div class="wrap"><h1>אתונה 40</h1><div class="key" aria-hidden="true"></div></div></header>
-<main class="wrap">
-  <div class="install" id="install" hidden><b>להתקין את האפליקציה בטלפון</b><span id="how"></span><div class="row"><button class="btn pri" id="doInstall" hidden>התקנה</button><button class="btn" id="noInstall">לא עכשיו</button></div></div>
-  <div class="tools" id="tools"><div class="s" id="sbox"><input id="q" type="search" placeholder="חיפוש: קוקטייל, דגים, פסירי" aria-label="חיפוש"><button class="chip" id="near" aria-pressed="false" style="height:46px">קרוב אליי</button></div><div class="chips" id="chips"></div></div>
-  <div id="list"></div>
-</main>
-<nav aria-label="ניווט">
-  <a href="#days"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>מה קורה</a>
-  <a href="#places"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg>מקומות</a>
-  <a href="#saved"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></svg>שמורים</a>
-</nav>
-<script src="data.js"></script>
 <script>
-const $ = i => document.getElementById(i);
-const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (const x in a) e.setAttribute(x, a[x]); e.append(...k.filter(x => x != null && x !== "")); return e };
-const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
-const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
-const cat = Object.fromEntries(CATS.map(c => [c.key, c.name]));
-const DAYS = [[18, "שישי"], [19, "שבת"], [20, "ראשון"], [21, "שני"], [22, "שלישי"]];
-const now = new Date(), today = now.getFullYear() === 2026 && now.getMonth() === 11 && now.getDate() >= 18 && now.getDate() <= 22 ? now.getDate() : 19;
-let saved = new Set(get("athens40-saved") || []), topic = "all", day = today, me = null;
-const view = () => ["places", "saved"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "days";
-const km = p => { if (!me || !p.lat) return null; const r = Math.PI / 180, h = Math.sin((p.lat - me[0]) * r / 2) ** 2 + Math.cos(me[0] * r) * Math.cos(p.lat * r) * Math.sin((p.lon - me[1]) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)) };
-const rank = p => p.want ? 0 : p.pick === "birthday" ? 1 : p.friend ? 2 : p.pick === "top" ? 3 : 4;
-const order = (a, b) => me ? (km(a) ?? 1e6) - (km(b) ?? 1e6) : rank(a) - rank(b) || (a.dist_km ?? 99) - (b.dist_km ?? 99);
-const dist = p => { const d = km(p); return d == null ? p.reach && p.reach !== "לא ידוע" ? p.reach + " מסינטגמה" : "" : d < 1 ? Math.round(d * 100) * 10 + " מ' ממך" : d.toFixed(1) + " ק\"מ ממך" };
-const wa = t => "https://wa.me/?text=" + encodeURIComponent(t);
-const link = (t, h, c = "btn") => el("a", { class: c, href: h, target: "_blank", rel: "noopener" }, t);
-
-function row(p) {
-  const tags = el("span", { class: "tags" });
-  if (p.want) tags.append(el("span", { class: "tag f" }, "רוצים להיות שם"));
-  if (p.pick === "birthday") tags.append(el("span", { class: "tag f" }, "★ לערב החגיגה"));
-  if (p.friend) tags.append(el("span", { class: "tag" }, "◆ המלצת חברים"));
-  if (p.pick === "top") tags.append(el("span", { class: "tag" }, "מומלץ במיוחד"));
-  if (p.event_date) tags.append(el("span", { class: "tag" }, p.event_date));
-  const d = el("details", {}, el("summary", {}, el("span", { class: "nm" }, p.name), el("span", { class: "mt" }, [cat[p.category], p.neighborhood, dist(p)].filter(Boolean).join(" · ")), tags.children.length ? tags : ""));
-  d.addEventListener("toggle", () => {
-    if (!d.open || d._f) return; d._f = 1;
-    const b = el("div", { class: "more" }, el("p", {}, p.brief || ""));
-    if (p.friend_note) b.append(el("p", { class: "q" }, p.friend_note));
-    const dl = el("dl");
-    [["להזמין", p.must_try], ["מחיר", p.price], ["הזמנה", p.booking], ["מתי", p.dec_days], ["כתובת", p.address]].forEach(([k, v]) => v && dl.append(el("dt", {}, k), el("dd", { dir: "auto", style: "text-align:right" }, v)));
-    b.append(dl); if (p.caveat) b.append(el("p", { class: "small" }, p.caveat));
-    const r = el("div", { class: "row" }, link("ניווט", p.gmaps, "btn pri"), link("שליחה בוואטסאפ", wa(p.name + "\n" + (p.event_date ? p.event_date + "\n" : "") + p.gmaps)));
-    if (p.source_url) r.append(link("מקור", p.source_url));
-    b.append(r); d.append(b);
-  });
-  const s = el("button", { class: "sv", "aria-pressed": saved.has(p.id), "aria-label": "שמירת " + p.name });
-  s.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.5A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></svg>';
-  s.onclick = () => { saved.has(p.id) ? saved.delete(p.id) : saved.add(p.id); put("athens40-saved", [...saved]); s.setAttribute("aria-pressed", saved.has(p.id)); if (view() === "saved") draw() };
-  return el("div", { class: "item" }, d, s);
-}
-function chips(list, cur, set) {
-  $("chips").replaceChildren(...list.map(([v, t]) => { const b = el("button", { class: "chip", "aria-pressed": v === cur }, t); b.onclick = () => { const x = $("chips").scrollLeft; set(v); draw(); $("chips").scrollLeft = x; scrollTo(0, Math.min(scrollY, $("list").offsetTop - $("tools").offsetHeight)) }; return b }));
-}
-function draw() {
-  const v = view(), L = $("list"); L.replaceChildren();
-  document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  $("tools").hidden = v === "saved"; $("sbox").hidden = v !== "places";
-  if (v === "days") {
-    chips(DAYS.map(([n, t]) => [n, `${t} ${n}.12`]), day, x => day = x);
-    const on = DATA.filter(p => p.days && p.days.includes(day)).sort((a, b) => rank(a) - rank(b) || a.days.length - b.days.length);
-    const one = on.filter(p => p.days.length < 3), all = on.filter(p => p.days.length >= 3);
-    if (one.length) L.append(el("h2", {}, "רק ביום הזה"), ...one.map(row));
-    if (all.length) L.append(el("h2", {}, "גם ביום הזה"), ...all.map(row));
-  } else if (v === "places") {
-    chips([["all", "הכל"], ...CATS.filter(c => c.key !== "event").map(c => [c.key, c.name])], topic, x => topic = x);
-    const w = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const r = DATA.filter(p => p.category !== "event" && (topic === "all" || p.category === topic) && w.every(x => [p.name, p.name_gr, p.neighborhood, p.brief, p.must_try, cat[p.category]].join(" ").toLowerCase().includes(x))).sort(order);
-    L.append(el("p", { class: "note" }, r.length ? r.length + " מקומות" : "לא נמצאו מקומות. אפשר לנסות מילה אחרת או לבחור «הכל»."), ...r.map(row));
-  } else {
-    const r = DATA.filter(p => saved.has(p.id)).sort(order);
-    L.append(el("h2", {}, "השמורים שלי"));
-    if (!r.length) L.append(el("p", { class: "note" }, "לוחצים על הלב ליד מקום, והוא נשמר כאן בטלפון שלך."));
-    else L.append(el("p", { style: "margin:10px 0" }, link("שליחת הרשימה בוואטסאפ", wa("הרשימה שלי לאתונה:\n" + r.map(p => "• " + p.name).join("\n")), "btn pri")), ...r.map(row));
+/* מצב כהה שנבחר ידנית נקבע לפני הציור, כדי שלא יהבהב */
+try {
+  var mode = JSON.parse(localStorage.getItem("athens40-theme"));
+  if (mode === "dark" || mode === "light") {
+    document.documentElement.dataset.theme = mode;
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", mode === "dark" ? "#0B4C8F" : "#0D5EAF");
   }
-}
-$("q").oninput = draw;
-$("near").onclick = () => {
-  const b = $("near"), off = () => { me = null; b.setAttribute("aria-pressed", false); b.textContent = "קרוב אליי" };
-  if (me) { off(); return draw() }
-  if (!navigator.geolocation) { b.textContent = "אין מיקום"; return }
-  b.textContent = "מאתר...";
-  navigator.geolocation.getCurrentPosition(g => { me = [g.coords.latitude, g.coords.longitude]; b.textContent = "קרוב אליי"; b.setAttribute("aria-pressed", true); draw() }, () => { off(); b.textContent = "אין מיקום" }, { timeout: 10000, maximumAge: 60000 });
-};
-addEventListener("hashchange", () => { draw(); scrollTo(0, 0) });
-draw();
-
-/* התקנה */
-let ask = null;
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const droid = /android/i.test(navigator.userAgent);
-const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-const offer = t => { if (installed || get("athens40-noinstall")) return; $("how").textContent = t; $("install").hidden = false };
-if (ios) offer("פותחים את הקישור בספארי, לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה), ובוחרים «הוספה למסך הבית».");
-else if (droid) offer("פותחים את הקישור בכרום, לוחצים על שלוש הנקודות למעלה, ובוחרים «הוספה למסך הבית» או «התקנת האפליקציה».");
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; offer("נשמרת במסך הבית ועובדת גם בלי אינטרנט."); $("doInstall").hidden = false });
-$("doInstall").onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice; ask = null; $("install").hidden = true };
-$("noInstall").onclick = () => { put("athens40-noinstall", 1); $("install").hidden = true };
-addEventListener("appinstalled", () => { $("install").hidden = true });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+} catch (e) {}
 </script>
+<link rel="preload" href="vendor/fonts/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/frank-ruhl-libre-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/ui-sdk/web.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet/MarkerCluster.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-view="home">
+<a class="skip" href="#view">דילוג לתוכן</a>
+
+<header id="bar"></header>
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabs" aria-label="ניווט ראשי">
+  <a href="#/" data-tab="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>נושאים</span></a>
+  <a href="#/map" data-tab="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7zM9 4v13M15 7v13"/></svg><span>מפה</span></a>
+  <a href="#/plan" data-tab="plan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2c0 6.2-8.5 11.3-8.5 11.3z"/></svg><span>התוכנית</span><b class="badge" id="savedBadge" hidden></b></a>
+  <a href="#/chat" data-tab="chat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4.5 4v-4H4z"/></svg><span>הודעות</span><b class="badge" id="chatBadge" hidden></b></a>
+</nav>
+
+<!-- כרטיס מקום -->
+<ui-drawer id="sheet">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles">
+        <ui-drawer-title id="sTitle"></ui-drawer-title>
+        <ui-drawer-description id="sSub"></ui-drawer-description>
+      </div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="sScroll" data-slot="scroll"></div>
+    <div class="sheet-acts" id="sActions"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- מקרא המפה -->
+<ui-drawer id="legend">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet sheet--legend" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles">
+        <ui-drawer-title>נושאים במפה</ui-drawer-title>
+        <ui-drawer-description>מדליקים ומכבים. כל נושא מסומן באות יוונית.</ui-drawer-description>
+      </div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="legendMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- הצטרפות לקבוצה -->
+<ui-drawer id="join">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles">
+        <ui-drawer-title>מי בקבוצה?</ui-drawer-title>
+        <ui-drawer-description>שם פרטי, כדי שכולם יידעו מי סימן מה.</ui-drawer-description>
+      </div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="joinMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- Nico -->
+<ui-drawer id="ask">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles"><ui-drawer-title>Nico</ui-drawer-title><ui-drawer-description>הבטלר של הטיול, מכיר אתכם.</ui-drawer-description></div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="askMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- להכיר אותי -->
+<ui-drawer id="me">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles"><ui-drawer-title>להכיר אותי</ui-drawer-title><ui-drawer-description>כרטיס קצר, אפשר לדלג.</ui-drawer-description></div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="meMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- הקבוצה -->
+<ui-drawer id="group">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles"><ui-drawer-title>הקבוצה</ui-drawer-title><ui-drawer-description>מי בטיול, והגדרות קטנות.</ui-drawer-description></div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="groupMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<!-- תמונה בגודל מלא -->
+<ui-drawer id="photo">
+  <ui-drawer-backdrop hidden></ui-drawer-backdrop>
+  <ui-drawer-content class="sheet" initial-focus="content" hidden>
+    <div data-slot="grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div class="sheet-titles">
+        <ui-drawer-title>תמונה</ui-drawer-title>
+        <ui-drawer-description></ui-drawer-description>
+      </div>
+      <ui-drawer-close><button class="bar-btn bar-btn--ink" type="button" aria-label="סגירה"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></ui-drawer-close>
+    </div>
+    <div class="sheet-scroll" id="photoMount" data-slot="scroll"></div>
+  </ui-drawer-content>
+</ui-drawer>
+
+<div id="strip" role="group" aria-label="שמירה" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="version.js"></script>
+<script src="data.js"></script>
+<script src="contacts.js" onerror="void 0"></script>
+<script type="module" src="vendor/ui-sdk/web.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
