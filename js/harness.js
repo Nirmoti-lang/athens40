@@ -52,7 +52,7 @@ const ROLE = `# מי אתה
 
 const TRIP = `# הטיול
 שישי 18.12.2026 עד שלישי 22.12.2026. בדצמבר אין הפרש שעות בין ישראל ליוון. המטבע אירו.
-הדירה בפלאקה, ואת הכתובת אתה יודע רק אם היא כתובה בפרטי הקבוצה. המרחקים בכרטיסים נמדדים מכיכר סינטגמה, לא מהדירה: כותבים "7 דקות מסינטגמה", ולא "מהבית".
+הדירה בפלאקה, ואת הכתובת אתה יודע רק אם היא כתובה בפרטי הקבוצה. המרחקים בכרטיסים נמדדים מכיכר סינטגמה, לא מהדירה: כותבים "7 דקות מסינטגמה", ולא "מהבית". רק כשבכרטיס כתוב "מכאן (הדירה)" אפשר לכתוב כמה זה מהדירה, והמרחק משוער.
 "ערב החגיגה" הוא הערב הגדול של יום ההולדת. אין לו תאריך קבוע, והקבוצה מחליטה. מקומות עם הסימון "חגיגה" מתאימים לו.
 
 # כל יום ומה שמיוחד בו
@@ -238,7 +238,7 @@ function fuzzy(items, text) {
 }
 
 // מחזיר { ids, anchor, day }. ids: המקומות שיקבלו כרטיס מלא, לפי חשיבות
-export function select({ places, text = "", context = "", history = [], now = new Date() }) {
+export function select({ places, text = "", context = "", history = [], home = null, now = new Date() }) {
   const { items } = build(places);
   const byId = new Map(items.map((it) => [it.p.id, it]));
   const q = String(text);
@@ -260,7 +260,8 @@ export function select({ places, text = "", context = "", history = [], now = ne
   const gps = String(context).match(/מיקום:\s*(3[78]\.\d+)\s*,\s*(2[34]\.\d+)/);
   const openName = String(context).match(/המקום הפתוח עכשיו:\s*\n?-?\s*([^\n(.]+)/)?.[1]?.trim();
   const openItem = openName && items.find((it) => it.p.name.startsWith(openName));
-  if (gps) anchor = { at: [Number(gps[1]), Number(gps[2])], label: "המיקום שלכם" };
+  if (home && /(הבית|הדירה|לבית|לדירה|מהבית|מהדירה)/.test(q)) anchor = { at: home, label: "הדירה" };
+  else if (gps) anchor = { at: [Number(gps[1]), Number(gps[2])], label: "המיקום שלכם" };
   else if (openItem?.p.lat != null && /קרוב|ליד|באזור|מכאן|מפה/.test(q)) anchor = { at: [openItem.p.lat, openItem.p.lon], label: openItem.p.name };
   else {
     const where = `${q} ${String(context).match(/מיקום:[^\n]*/)?.[0] || ""}`;

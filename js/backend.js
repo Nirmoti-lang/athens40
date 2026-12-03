@@ -58,6 +58,12 @@ function renames() {
   return Object.fromEntries([...String(group.brief || "").matchAll(/([א-ת']+)\s*>\s*([א-ת']+)/g)].map((m) => [m[1], m[2]]));
 }
 
+// מיקום הדירה, מתוך התדריך הפרטי בלבד
+function homeAt() {
+  const m = /מיקום הדירה: (\d+\.\d+), (\d+\.\d+)/.exec(String(group.brief || ""));
+  return m && [Number(m[1]), Number(m[2])];
+}
+
 // שעות הנחיתה וההמראה באתונה, מתוך התדריך הפרטי
 function flights() {
   const brief = String(group.brief || "");
@@ -281,7 +287,7 @@ export async function ask({ history = [], text, context = "", files = [], onText
   const question = String(text).slice(0, 1500);
   const state = String(context).slice(0, 6000);
   const prior = history.slice(-6);
-  const pick = select({ places: DATA, text: question, context: state, history: prior });
+  const pick = select({ places: DATA, text: question, context: state, history: prior, home: homeAt() });
   const cards = cardLines({ places: DATA, contacts: contactsMap(), ids: pick.ids, anchor: pick.anchor });
   const extra = await Promise.all(files.slice(0, 3).map(async (f) => ({ inlineData: { mimeType: f.type, data: await base64(f.blob) } })));
   const names = files.length ? `[קבצים מצורפים]\n${files.map((f) => f.name).join("\n")}\n\n` : "";
