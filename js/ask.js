@@ -225,7 +225,7 @@ function actionEl(a) {
 }
 
 function bubble(role, text) {
-  return h("li", { class: `ab ab--${role}` }, h("div", { class: "bubble" }, h("p", { class: "msg-n" }, role === "user" ? "אני" : "Nico"), h("p", { class: "msg-t", dir: "auto" }, text)));
+  return h("li", { class: `ab ab--${role}` }, h("div", { class: "bubble" }, h("p", { class: "msg-n" }, role === "user" ? "אני" : "Nico"), h("p", { class: "msg-t", dir: "rtl" }, text)));
 }
 
 function extras(entry, shareText) {

@@ -182,7 +182,7 @@ function msgEl(m, find) {
   }
   if (m.kind === "voice") bubble.append(player(m));
   if (m.kind === "photo") bubble.append(photoEl(m));
-  if (m.text) bubble.append(h("p", { class: "msg-t", dir: "auto" }, linkify(m.text)));
+  if (m.text) bubble.append(h("p", { class: "msg-t", dir: /[א-ת]/.test(m.text) ? "rtl" : "auto" }, linkify(m.text)));
   if (m.p && byId.get(m.p)) {
     const p = byId.get(m.p);
     bubble.append(
