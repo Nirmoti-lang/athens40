@@ -53,6 +53,11 @@ function nicknames() {
   return Object.fromEntries([...part.matchAll(/([\u05d0-\u05ea']+)\s*-\s*([\u05d0-\u05ea']+)/g)].map((m) => [m[1], m[2]]));
 }
 
+// תיקון איות של שם: "ישן > חדש" בתדריך הפרטי. כל מה שנרשם בשם הישן מוצג בשם החדש
+function renames() {
+  return Object.fromEntries([...String(group.brief || "").matchAll(/([א-ת']+)\s*>\s*([א-ת']+)/g)].map((m) => [m[1], m[2]]));
+}
+
 // שעות הנחיתה וההמראה באתונה, מתוך התדריך הפרטי
 function flights() {
   const brief = String(group.brief || "");
@@ -64,12 +69,17 @@ function snapshotNow() {
   const all = [...past, ...now.messages];
   const ids = new Set(all.map((m) => m.id));
   const lost = [...failed.values()].filter((m) => !ids.has(m.id));
+  const fixed = renames();
+  const name = (n) => fixed[n] || n;
+  const named = (list) => list.map((x) => (fixed[x.n] ? { ...x, n: fixed[x.n] } : x));
+  const profiles = {};
+  // כרטיס מלא גובר על ריק, וכרטיס בשם החדש גובר על הישן
+  for (const x of [...now.people].sort((x, y) => Boolean(fixed[y.n]) - Boolean(fixed[x.n]))) profiles[name(x.n)] = x.about || profiles[name(x.n)] || "";
   return {
-    people: now.people.map((x) => x.n),
-    profiles: Object.fromEntries(now.people.map((x) => [x.n, x.about])),
+    people: Object.keys(profiles).sort((a, b) => a.localeCompare(b, "he")), renames: fixed, profiles,
     nicknames: nicknames(), flights: flights(),
-    saves: now.saves,
-    messages: [...all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i), ...lost].sort((a, b) => a.at - b.at),
+    saves: named(now.saves),
+    messages: named([...all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i), ...lost]).sort((a, b) => a.at - b.at),
     pending: waiting.people + waiting.saves + waiting.messages,
     online: navigator.onLine && (!code || !fromCache),
     failed: [...failed.keys()], quota, badCode,
@@ -139,7 +149,11 @@ export async function join(n) { later(setDoc(at("people", encodeURIComponent(n))
 // "להכיר אותי": מה שהאדם כתב על עצמו, לקבוצה ולניקולה
 export async function setProfile({ n, about }) { later(setDoc(at("people", encodeURIComponent(n)), { n, about: String(about).slice(0, 600), at: serverTimestamp() }, { merge: true })); }
 export async function save({ n, p, d = 0, s = "", t = "", b = false }) { later(setDoc(at("saves", saveId(n, p)), { n, p, d, s, t, b, at: serverTimestamp() })); }
-export async function unsave({ n, p }) { later(deleteDoc(at("saves", saveId(n, p)))); }
+export async function unsave({ n, p }) {
+  // גם שמירה שנרשמה לפני תיקון השם
+  const old = Object.entries(renames()).filter(([, to]) => to === n).map(([from]) => from);
+  for (const x of [n, ...old]) later(deleteDoc(at("saves", saveId(x, p))));
+}
 
 const int = (x, max) => Math.max(0, Math.min(max, Math.round(x || 0)));
 export async function send(m, blob) {

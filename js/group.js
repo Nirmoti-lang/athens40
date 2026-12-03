@@ -230,6 +230,11 @@ let sigSaves = "";
 let sigChat = "";
 let sigNet = "";
 function onSnapshot(snap) {
+  if (snap.renames?.[G.name]) {
+    G.name = snap.renames[G.name];
+    saveGroup();
+    backend.join(G.name).catch(() => {});
+  }
   G.people = snap.people || [];
   G.saves = snap.saves || [];
   G.messages = snap.messages || [];
